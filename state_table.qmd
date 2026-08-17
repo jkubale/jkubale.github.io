@@ -1,0 +1,75 @@
+---
+title: "State Surveillance Data for Influenza, RSV, and SARS-CoV-2"
+---
+
+::: {.column-page}
+```{R, echo=F, warning=F, message=F}
+library(reactable)
+library(readxl)
+library(dplyr)
+library(htmltools)
+# library(DT)
+# library(kableExtra)
+library(purrr)
+suppressMessages(library(dplyr))
+
+state_table <- read_excel("data/state_table.xlsx")|>
+  mutate(Influenza = case_when(
+    is.na(Influenza)==F ~ paste0('<a href="', Influenza, '">Influenza</a'),
+    T ~ " "
+  ),
+  # Influenza = map(Influenza, gt::html),
+  RSV = case_when(
+    is.na(RSV)==F ~ paste0('<a href="', RSV, '">RSV</a'),
+    T ~ " "
+  ),
+  # RSV = map(RSV, gt::html),
+  `SARS-CoV-2` = case_when(
+    is.na(`SARS-CoV-2`)==F ~ paste0('<a href="', `SARS-CoV-2`, '">SARS-CoV-2</a'),
+    T ~ " "
+  ),
+  `Respiratory Diseases` = case_when(
+    is.na(`Respiratory Diseases`)==F ~ paste0('<a href="', `Respiratory Diseases`, '">Respiratory Diseases</a'),
+    T ~ " "
+  ),
+  `Data Hub` = case_when(
+    is.na(`Data Hub`)==F ~ paste0('<a href="', `Data Hub`, '">Data Hub</a'),
+    T ~ " "
+  ),
+  Download = case_when(
+    `Download?`== "Yes" |  `Download?`== "Can be requested" ~ `Download?`,
+    is.na(`Download?`)==T ~ " ",
+    T ~ paste0("Yes", "<sup>a</sup>")
+  )
+  # `SARS-CoV-2` = map(`SARS-CoV-2`, gt::html),
+  )
+# options(DT.warn.size=F)
+# datatable(state_table, options=list(paging=F))
+#   tab_options(table.width(pct(100)))
+
+
+
+div(
+reactable(state_table[,c(1,3:5,13, 7:11)], columns =
+            list(
+            State = colDef(width = nchar("State")*22),
+            `Surveillance Indicators` = colDef(width = nchar("Surveillance")*10),
+            Influenza = colDef(html=T),
+            Download = colDef(html=T),
+            RSV = colDef(html=T, width = nchar("RSV")*16),
+            `SARS-CoV-2` = colDef(html=T),
+            `Respiratory Diseases` = colDef(html = T, width = nchar("Respiratory")*10),
+            `Data Hub` = colDef(html=T)
+            ),
+          style = list(width = "100%"),
+          pagination = FALSE, filterable = T),
+tags$p(
+  tags$sup("a"), "Some data is downloadable (e.g., state-level by season).",
+    style = "font-size: 0.8em; color: #555; margin-top: 6px; font-style: italic;"
+
+  )
+
+)
+
+```
+:::
