@@ -178,9 +178,24 @@ a:focus-visible {
   transition: border-color .15s, transform .15s;
 }
 
-.grid a:hover {
+.grid.stacked a:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
+}
+
+.grid.stacked {
+  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s, transform .15s;
 }
 
 .name {

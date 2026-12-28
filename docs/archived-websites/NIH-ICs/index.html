@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NIH Institutes and Centers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">ICPSR · Archived websites</p>
+    <h1>NIH Institutes and Centers</h1>
+    <p>Preserved copies of <span id="n"></span> websites of Institutes, Centers, and Offices at the US National Institutes of Health (NIH). These copies were captured on the date shown. Each opens in the ICPSR archive viewer.</p>
+  </header>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search by name" aria-label="Search archived websites">
+    <select id="s" aria-label="Sort order">
+      <option value="az">Name A–Z</option>
+      <option value="new">Newest saved</option>
+      <option value="old">Oldest saved</option>
+    </select>
+    <span class="count" id="c"></span>
+  </div>
+
+  <ul class="grid" id="g"></ul>
+  <p class="empty" id="e" hidden>No archived websites match that search.</p>
+
+  <footer>Dates reflect when each website was saved.</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const g = document.getElementById("g"), q = document.getElementById("q"), s = document.getElementById("s"), c = document.getElementById("c"), e = document.getElementById("e");
+document.getElementById("n").textContent = DATA.length;
+
+function esc(t) {
+  return t.replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+}
+
+function render() {
+  const t = q.value.trim().toLowerCase();
+  let r = DATA.filter(x => x.name.toLowerCase().includes(t));
+  const k = s.value;
+  r.sort((a, b) =>
+    k === "az" ? a.name.localeCompare(b.name)
+    : k === "new" ? b.date.localeCompare(a.date) || a.name.localeCompare(b.name)
+    : a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+
+  g.innerHTML = r.map(x =>
+    `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="name">${esc(x.name)}</span><span class="meta"><time datetime="${x.date}">${fmt(x.date)}</time><span class="open">Open archive →</span></span></a></li>`
+  ).join("");
+
+  c.textContent = r.length + " of " + DATA.length;
+  e.hidden = r.length > 0;
+}
+
+q.addEventListener("input", render);
+s.addEventListener("change", render);
+render();
+</script>
+
+</body>
+</html>
